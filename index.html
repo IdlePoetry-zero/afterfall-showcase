@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Afterfall（暂定）— 末世生存沙盒与小队搜打撤项目概览</title>
+  <style>
+    :root {
+      --bg-0: #090d12;
+      --bg-1: #0f151d;
+      --bg-2: #151e29;
+      --bg-3: #1c2836;
+      --line: rgba(214, 230, 245, 0.11);
+      --line-strong: rgba(214, 230, 245, 0.22);
+      --text-0: #eef3f8;
+      --text-1: #a7b6c6;
+      --text-2: #728396;
+      --cyan: #38d9e8;
+      --cyan-soft: rgba(56, 217, 232, 0.14);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.14);
+      --coral: #f05a67;
+      --coral-soft: rgba(240, 90, 103, 0.16);
+      --green: #45d494;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-0); color: var(--text-0); font-family: var(--sans); }
+    body {
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(56, 217, 232, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 10% 30%, rgba(245, 185, 66, 0.04), transparent 60%),
+        var(--bg-0);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress bar */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      z-index: 200; transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    .topnav {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px;
+      background: rgba(9, 13, 18, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      z-index: 150;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-0);
+    }
+    .brand-mark {
+      width: 26px; height: 26px; border: 1.5px solid var(--cyan); border-radius: 5px;
+      display: grid; place-items: center; font-family: var(--mono); font-size: 12px;
+      color: var(--cyan); font-weight: 700; background: var(--cyan-soft);
+    }
+    .brand-title { font-weight: 700; letter-spacing: 0.14em; font-size: 15px; }
+    .brand-sub {
+      font-family: var(--mono); font-size: 11px; color: var(--text-2);
+      padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; list-style: none; }
+    .nav-links a {
+      color: var(--text-1); text-decoration: none; font-size: 13px; letter-spacing: 0.02em;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--line-strong); color: var(--text-0);
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+      font-family: var(--sans); transition: all 0.18s;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+
+    /* Layout helpers */
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 28px; }
+    section { padding: 88px 0; border-bottom: 1px solid var(--line); position: relative; }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .sec-kicker::before { content: ""; width: 16px; height: 1px; background: var(--cyan); }
+    .sec-title { font-size: clamp(26px, 3vw, 36px); font-weight: 700; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .sec-lead { color: var(--text-1); max-width: 760px; font-size: 15.5px; margin-bottom: 36px; }
+
+    /* Hero */
+    .hero {
+      padding: 0; min-height: 92vh; display: flex; align-items: flex-end;
+      position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center 30%;
+      transform: scale(1.02); filter: brightness(0.84) contrast(1.04);
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(9,13,18,0.92) 0%, rgba(9,13,18,0.68) 48%, rgba(9,13,18,0.22) 100%),
+        linear-gradient(180deg, rgba(9,13,18,0.55) 0%, rgba(9,13,18,0.12) 45%, rgba(9,13,18,0.98) 100%);
+    }
+    .hero-inner { position: relative; z-index: 2; width: 100%; padding: 118px 0 56px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-family: var(--mono); font-size: 11.5px; padding: 4px 10px; border-radius: 4px;
+      border: 1px solid var(--line-strong); background: rgba(15, 21, 29, 0.72); color: var(--text-1);
+    }
+    .badge.cyan { border-color: rgba(56,217,232,0.45); color: var(--cyan); background: rgba(56,217,232,0.10); }
+    .badge.amber { border-color: rgba(245,185,66,0.45); color: var(--amber); background: rgba(245,185,66,0.10); }
+    .hero h1 {
+      font-size: clamp(40px, 5.5vw, 66px); font-weight: 800; letter-spacing: 0.04em;
+      line-height: 1.08; margin-bottom: 14px;
+    }
+    .hero h1 span { font-size: 0.38em; font-weight: 500; color: var(--text-2); letter-spacing: 0.08em; vertical-align: middle; margin-left: 10px; }
+    .hero-tagline {
+      font-size: clamp(17px, 2vw, 22px); color: #d8e3ee; font-weight: 500; max-width: 720px; margin-bottom: 16px;
+    }
+    .hero-desc { color: var(--text-1); max-width: 660px; font-size: 14.5px; margin-bottom: 28px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+    .btn-primary {
+      background: var(--cyan); color: #071217; font-weight: 700; border: none;
+      padding: 11px 20px; border-radius: 6px; font-size: 14px; text-decoration: none; cursor: pointer;
+      transition: transform 0.16s, filter 0.16s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(21, 30, 41, 0.78); color: var(--text-0); border: 1px solid var(--line-strong);
+      padding: 11px 20px; border-radius: 6px; font-size: 14px; text-decoration: none; cursor: pointer;
+      transition: all 0.16s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      border-top: 1px solid var(--line); padding-top: 24px;
+    }
+    .kpi {
+      background: rgba(15, 21, 29, 0.65); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+    }
+    .kpi-num { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text-0); }
+    .kpi-num em { font-style: normal; color: var(--cyan); font-size: 14px; margin-left: 4px; }
+    .kpi-label { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+
+    /* Story Slice */
+    .story-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 28px; align-items: start; }
+    .story-quote {
+      background: var(--bg-1); border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+      border-radius: var(--radius); padding: 26px;
+    }
+    .story-quote p { font-size: 15.5px; color: #dbe5ef; margin-bottom: 14px; }
+    .story-quote .story-note { font-size: 13px; color: var(--text-2); border-top: 1px solid var(--line); padding-top: 14px; margin-bottom: 0; }
+    .timeline-card {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .timeline-head {
+      display: grid; grid-template-columns: 82px 1fr 1fr; gap: 12px;
+      padding: 12px 18px; background: var(--bg-2); border-bottom: 1px solid var(--line);
+      font-family: var(--mono); font-size: 11.5px; color: var(--text-2); letter-spacing: 0.06em;
+    }
+    .timeline-row {
+      display: grid; grid-template-columns: 82px 1fr 1fr; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 13.5px;
+    }
+    .timeline-row:last-child { border-bottom: none; }
+    .t-time { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+    .t-world { color: var(--text-0); }
+    .t-player { color: var(--text-1); }
+    .t-tag {
+      display: inline-block; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px;
+      margin-bottom: 4px;
+    }
+    .t-tag.mute { background: rgba(240,90,103,0.14); color: var(--coral); }
+    .t-tag.ok { background: var(--cyan-soft); color: var(--cyan); }
+
+    /* Pillars */
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 36px; }
+    .card {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--line-strong); }
+    .card-index { font-family: var(--mono); font-size: 12px; color: var(--cyan); margin-bottom: 10px; }
+    .card h3 { font-size: 18px; margin-bottom: 10px; font-weight: 650; }
+    .card p { font-size: 14px; color: var(--text-1); margin-bottom: 14px; }
+    .card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .card li { font-size: 13px; color: var(--text-1); padding-left: 14px; position: relative; }
+    .card li::before { content: "›"; position: absolute; left: 0; color: var(--cyan); font-weight: 700; }
+
+    /* SVG Diagram frame */
+    .diagram-box {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; overflow-x: auto;
+    }
+    .diagram-caption {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+      font-size: 13px; color: var(--text-2);
+    }
+    .diagram-caption strong { color: var(--text-0); font-size: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; min-width: 720px; }
+
+    /* Interactive Fake-Gameplay HUD Studio */
+    .hud-studio {
+      background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden;
+    }
+    .hud-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; background: var(--bg-2); border-bottom: 1px solid var(--line);
+    }
+    .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scene-tab {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--line); color: var(--text-1);
+      padding: 7px 13px; border-radius: 6px; font-size: 12.5px; cursor: pointer; transition: all 0.16s;
+      font-family: var(--sans);
+    }
+    .scene-tab:hover { border-color: var(--line-strong); color: var(--text-0); }
+    .scene-tab.active { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); font-weight: 600; }
+    .hud-toggles { display: flex; gap: 8px; align-items: center; }
+    .toggle-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--line-strong); color: var(--text-1);
+      padding: 6px 11px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: var(--mono);
+    }
+    .toggle-btn.on { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+
+    .viewport-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #06090d; overflow: hidden;
+      user-select: none;
+    }
+    .viewport-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity 0.25s ease;
+    }
+    .hud-layer {
+      position: absolute; inset: 0; pointer-events: none; transition: opacity 0.22s ease;
+      font-family: var(--sans);
+    }
+    .hud-layer.hidden { opacity: 0; }
+    .hud-vignette {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(6,10,15,0.62) 0%, transparent 18%, transparent 72%, rgba(6,10,15,0.72) 100%);
+    }
+
+    /* HUD Top Bar (per docs/57-hud.md) */
+    .hud-top {
+      position: absolute; top: 18px; left: 22px; right: 22px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 16px;
+    }
+    .hud-loc {
+      display: inline-flex; flex-direction: column; gap: 2px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+    }
+    .hud-loc-main { font-size: 13px; font-weight: 600; color: #eef5fc; letter-spacing: 0.04em; }
+    .hud-loc-sub { font-family: var(--mono); font-size: 11px; color: rgba(210,228,244,0.74); }
+    .hud-compass {
+      background: rgba(10, 16, 23, 0.56); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 4px;
+      padding: 4px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .compass-ticks {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.26em; color: rgba(226,238,248,0.84);
+      white-space: nowrap;
+    }
+    .compass-ticks b { color: var(--cyan); }
+    .compass-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid var(--cyan); }
+    .hud-obj {
+      justify-self: end; text-align: right;
+      background: rgba(10, 16, 23, 0.62); backdrop-filter: blur(6px);
+      border-right: 3px solid var(--amber); padding: 6px 12px; border-radius: 3px;
+    }
+    .hud-obj-title { font-size: 12.5px; font-weight: 600; color: var(--amber); }
+    .hud-obj-sub { font-size: 11px; color: rgba(232,240,248,0.82); margin-top: 1px; }
+
+    /* Extraction Banner (per docs/59-extraction-ui.md) */
+    .hud-extract-bar {
+      position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+      background: rgba(8, 17, 24, 0.80); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 217, 232, 0.55); border-radius: 6px;
+      padding: 8px 20px; text-align: center; min-width: 340px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .extract-row { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; font-weight: 600; color: #eef7ff; }
+    .extract-timer { font-family: var(--mono); font-size: 17px; color: var(--cyan); font-weight: 700; }
+    .extract-progress { height: 4px; background: rgba(255,255,255,0.14); border-radius: 2px; margin-top: 7px; overflow: hidden; }
+    .extract-fill { height: 100%; width: 34%; background: linear-gradient(90deg, var(--cyan), #8bf1fa); }
+
+    /* HUD Bottom-Left: 3 Squadmates + Player HP (per docs/57-hud.md) */
+    .hud-bl {
+      position: absolute; left: 22px; bottom: 20px; width: 282px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .mate-card {
+      display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center;
+      background: rgba(10, 16, 24, 0.68); backdrop-filter: blur(7px);
+      border: 1px solid rgba(255,255,255,0.12); border-left: 2.5px solid var(--cyan);
+      border-radius: 5px; padding: 5px 9px;
+    }
+    .mate-card.downed { border-left-color: var(--coral); background: rgba(42, 12, 18, 0.78); border-color: rgba(240,90,103,0.45); }
+    .mate-card.lost { border-left-color: #7d8da0; opacity: 0.85; }
+    .mate-avatar { width: 36px; height: 36px; border-radius: 4px; object-fit: cover; border: 1px solid rgba(255,255,255,0.22); }
+    .mate-meta { min-width: 0; }
+    .mate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .mate-name { font-size: 12.5px; font-weight: 600; color: #f0f6fc; }
+    .mate-dist { font-family: var(--mono); font-size: 10.5px; color: rgba(210,225,240,0.75); }
+    .mate-hp-track { height: 4px; background: rgba(255,255,255,0.14); border-radius: 2px; margin: 4px 0 3px; overflow: hidden; }
+    .mate-hp-bar { height: 100%; background: var(--cyan); }
+    .mate-card.downed .mate-hp-bar { background: var(--coral); }
+    .mate-card.lost .mate-hp-bar { background: #6e7d8f; }
+    .mate-state { font-size: 10.5px; color: rgba(214,230,245,0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mate-card.downed .mate-state { color: #ff8e97; font-weight: 600; }
+    .mate-tag {
+      font-family: var(--mono); font-size: 10px; padding: 2px 5px; border-radius: 3px;
+      background: rgba(56,217,232,0.14); color: var(--cyan); align-self: start;
+    }
+    .mate-card.downed .mate-tag { background: rgba(240,90,103,0.24); color: #ff99a2; }
+    .mate-card.lost .mate-tag { background: rgba(255,255,255,0.08); color: #9db0c4; }
+
+    .player-hp {
+      margin-top: 4px; background: rgba(10, 16, 24, 0.74); backdrop-filter: blur(7px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 5px; padding: 8px 11px;
+    }
+    .player-hp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    .player-hp-num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: #f2f8ff; line-height: 1; }
+    .player-hp-num span { font-size: 11px; color: var(--text-2); font-weight: 400; margin-left: 3px; }
+    .player-stance { font-family: var(--mono); font-size: 10.5px; color: var(--cyan); }
+    .hp-segments { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 6px; }
+    .hp-seg { background: rgba(255,255,255,0.12); border-radius: 1px; }
+    .hp-seg.on { background: #e8f4ff; }
+    .hp-seg.warn { background: var(--amber); }
+
+    /* HUD Bottom-Right: Skills, Quick Items, Weapon & Ammo (per docs/57-hud.md) */
+    .hud-br {
+      position: absolute; right: 22px; bottom: 20px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .hud-skills { display: flex; gap: 7px; }
+    .skill-pill {
+      background: rgba(10, 16, 24, 0.72); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 5px;
+      padding: 5px 9px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #e8f2fc;
+    }
+    .skill-pill kbd {
+      font-family: var(--mono); font-size: 10.5px; color: var(--cyan);
+      background: rgba(56,217,232,0.15); border: 1px solid rgba(56,217,232,0.4);
+      padding: 1px 5px; border-radius: 3px;
+    }
+    .skill-pill.cd { opacity: 0.65; }
+    .skill-pill.cd kbd { color: var(--amber); border-color: rgba(245,185,66,0.45); background: var(--amber-soft); }
+    .weapon-box {
+      background: rgba(10, 16, 24, 0.76); backdrop-filter: blur(7px);
+      border: 1px solid rgba(255,255,255,0.15); border-right: 3px solid var(--cyan);
+      border-radius: 5px; padding: 8px 14px; min-width: 215px; text-align: right;
+    }
+    .weapon-name { font-size: 11.5px; color: var(--text-1); display: flex; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+    .weapon-ammo { font-family: var(--mono); font-size: 26px; font-weight: 700; color: #f4f9ff; line-height: 1.05; }
+    .weapon-ammo span { font-size: 14px; color: var(--text-2); font-weight: 500; }
+    .weapon-ammo.low { color: var(--amber); }
+
+    /* Center Crosshair & Interact Prompt */
+    .hud-crosshair {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 28px; height: 28px;
+    }
+    .ch-l, .ch-r, .ch-t, .ch-b { position: absolute; background: rgba(235, 248, 255, 0.88); box-shadow: 0 0 3px rgba(0,0,0,0.9); }
+    .ch-l { top: 13px; left: 0; width: 7px; height: 2px; }
+    .ch-r { top: 13px; right: 0; width: 7px; height: 2px; }
+    .ch-t { left: 13px; top: 0; width: 2px; height: 7px; }
+    .ch-b { left: 13px; bottom: 0; width: 2px; height: 7px; }
+    .ch-dot { position: absolute; top: 13px; left: 13px; width: 2px; height: 2px; background: var(--cyan); }
+
+    .hud-interact {
+      position: absolute; top: 56%; left: 50%; transform: translateX(-50%);
+      background: rgba(10, 16, 24, 0.78); backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 217, 232, 0.48); border-radius: 5px;
+      padding: 6px 13px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #eff7ff;
+    }
+    .hud-interact kbd {
+      font-family: var(--mono); background: var(--cyan); color: #051117; font-weight: 800;
+      padding: 1px 6px; border-radius: 3px; font-size: 11.5px;
+    }
+
+    /* 6-Sector Tactical Command Wheel (per docs/57-hud.md) */
+    .hud-wheel {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 310px; height: 310px; display: grid; place-items: center;
+    }
+    .wheel-ring {
+      position: relative; width: 270px; height: 270px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(10,16,24,0.32) 34%, rgba(10,16,24,0.78) 35%, rgba(10,16,24,0.84) 100%);
+      border: 1px solid rgba(56,217,232,0.42); backdrop-filter: blur(8px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+    }
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(9, 14, 21, 0.90); border: 1.5px solid rgba(56,217,232,0.55);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .wheel-center strong { font-size: 12.5px; color: var(--cyan); }
+    .wheel-center span { font-size: 10px; color: var(--text-2); margin-top: 2px; }
+    .wheel-node {
+      position: absolute; transform: translate(-50%, -50%);
+      text-align: center; font-size: 12px; font-weight: 600; color: #e8f2fc;
+      padding: 4px 9px; border-radius: 4px; white-space: nowrap;
+    }
+    .wheel-node.active { background: rgba(56,217,232,0.22); border: 1px solid var(--cyan); color: var(--cyan); }
+    .wheel-node.top { top: 15%; left: 50%; }
+    .wheel-node.tr { top: 33%; left: 77%; }
+    .wheel-node.br { top: 67%; left: 77%; }
+    .wheel-node.bot { top: 85%; left: 50%; }
+    .wheel-node.bl { top: 67%; left: 23%; }
+    .wheel-node.tl { top: 33%; left: 23%; }
+    .wheel-disc {
+      position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px; background: rgba(9,14,21,0.85); border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px 7px; border-radius: 5px; white-space: nowrap;
+    }
+    .disc-chip { font-size: 10.5px; padding: 2px 7px; border-radius: 3px; color: var(--text-2); }
+    .disc-chip.on { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56,217,232,0.45); font-weight: 600; }
+
+    /* Villa Dialogue Overlay */
+    .hud-dialogue {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      width: min(680px, 88%);
+      background: rgba(10, 16, 24, 0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16); border-left: 3px solid var(--cyan);
+      border-radius: 7px; padding: 14px 18px;
+    }
+    .dlg-speaker { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .dlg-speaker strong { font-size: 13.5px; color: var(--cyan); }
+    .dlg-speaker span { font-family: var(--mono); font-size: 11px; color: var(--text-2); }
+    .dlg-text { font-size: 14px; color: #eff6fc; margin-bottom: 10px; }
+    .dlg-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dlg-opt {
+      font-size: 12px; padding: 4px 11px; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #dce7f3;
+    }
+    .dlg-opt.hi { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+
+    /* Armory Inventory Overlay (per docs/58-inventory.md) */
+    .hud-inv-left {
+      position: absolute; left: 22px; top: 74px; bottom: 22px; width: 170px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .equip-slot {
+      background: rgba(10,16,24,0.74); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; padding: 7px 10px;
+    }
+    .equip-slot small { display: block; font-size: 10px; color: var(--text-2); font-family: var(--mono); }
+    .equip-slot strong { font-size: 12px; color: #eef5fc; }
+    .equip-slot.epic { border-left: 3px solid #b87cff; }
+    .equip-slot.rare { border-left: 3px solid var(--cyan); }
+
+    .hud-inv-right {
+      position: absolute; right: 22px; top: 74px; bottom: 22px; width: 340px;
+      background: rgba(10,16,24,0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .inv-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .inv-head strong { font-size: 13.5px; color: #f0f6fc; }
+    .inv-head span { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); }
+    .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .inv-cell {
+      aspect-ratio: 1 / 1; background: rgba(15, 22, 32, 0.78); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 5px; padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 9.5px; color: #dce7f2; position: relative; overflow: hidden;
+    }
+    .inv-cell img {
+      position: absolute; inset: 12px 6px 14px 6px; width: calc(100% - 12px); height: calc(100% - 26px);
+      object-fit: contain; pointer-events: none;
+    }
+    .inv-cell span, .inv-cell em { position: relative; z-index: 2; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
+    .inv-cell.sel { border-color: #b87cff; background: rgba(184,124,255,0.18); }
+    .inv-cell.task { border-color: rgba(245,185,66,0.65); background: rgba(245,185,66,0.12); }
+    .inv-cell em { font-style: normal; font-family: var(--mono); font-size: 9.5px; color: #b7c8da; align-self: flex-end; }
+    .inv-compare {
+      border-top: 1px solid var(--line); padding-top: 10px; font-size: 11.5px; color: var(--text-1);
+    }
+    .inv-compare strong { color: #d7b2ff; font-size: 12.5px; }
+    .inv-stat-row { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--mono); font-size: 11px; }
+    .inv-stat-row b { color: var(--green); }
+
+    .hud-caption-bar {
+      padding: 14px 20px; background: var(--bg-2); border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-1);
+    }
+    .hud-caption-bar strong { color: var(--text-0); }
+
+    /* Character Dossiers */
+    .char-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .char-card {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .char-top {
+      display: flex; gap: 16px; padding: 20px; background: var(--bg-2); border-bottom: 1px solid var(--line); align-items: center;
+    }
+    .char-portrait {
+      width: 74px; height: 74px; border-radius: 8px; object-fit: cover;
+      border: 1.5px solid var(--line-strong);
+    }
+    .char-name { font-size: 19px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+    .char-name span { font-family: var(--mono); font-size: 12px; color: var(--text-2); font-weight: 400; }
+    .char-role { font-size: 12.5px; color: var(--cyan); margin-top: 3px; }
+    .char-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .trait-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .trait {
+      font-size: 11.5px; padding: 2px 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--text-1);
+    }
+    .char-body p { font-size: 13.5px; color: var(--text-1); }
+    .char-quote {
+      margin-top: auto; padding: 10px 12px; border-radius: 6px;
+      background: rgba(56,217,232,0.06); border-left: 2px solid var(--cyan);
+      font-size: 12.5px; color: #dbe7f3;
+    }
+
+    /* Concept Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .gallery-item {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      cursor: pointer; transition: transform 0.18s, border-color 0.18s;
+    }
+    .gallery-item:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .gallery-item.wide { grid-column: span 2; }
+    .gallery-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #070b10; }
+    .gallery-meta { padding: 12px 15px; }
+    .gallery-meta h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .gallery-meta p { font-size: 12.5px; color: var(--text-2); }
+
+    /* Engineering Pillars */
+    .eng-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
+    .eng-card {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+    }
+    .eng-card h4 { font-size: 15.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .eng-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+    .eng-card p { font-size: 13.5px; color: var(--text-1); }
+
+    /* Proof Table */
+    .proof-table {
+      width: 100%; border-collapse: collapse; background: var(--bg-1);
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 13.5px;
+      margin-top: 24px;
+    }
+    .proof-table th, .proof-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+    .proof-table th { background: var(--bg-2); font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+    .proof-table td code { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+    .proof-table tr:last-child td { border-bottom: none; }
+
+    /* Roadmap */
+    .roadmap-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 28px; }
+    .mile {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .mile.now { border-color: rgba(56,217,232,0.55); background: linear-gradient(180deg, rgba(56,217,232,0.08), var(--bg-1)); }
+    .mile-tag { font-family: var(--mono); font-size: 11px; color: var(--text-2); }
+    .mile.now .mile-tag { color: var(--cyan); font-weight: 700; }
+    .mile h4 { font-size: 15px; }
+    .mile p { font-size: 12.5px; color: var(--text-1); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(5, 8, 12, 0.92); backdrop-filter: blur(8px);
+      z-index: 300; display: none; align-items: center; justify-content: center; padding: 28px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 1280px; width: 100%; }
+    .lightbox img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--line-strong); }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--text-1); font-size: 13.5px; }
+
+    footer { padding: 48px 0; color: var(--text-2); font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .kpi-strip, .cards-3, .char-grid, .gallery-grid, .eng-grid, .roadmap-grid { grid-template-columns: 1fr; }
+      .gallery-item.wide { grid-column: span 1; }
+      .story-grid { grid-template-columns: 1fr; }
+      .hud-bl { width: 220px; transform: scale(0.82); transform-origin: left bottom; }
+      .hud-br { transform: scale(0.82); transform-origin: right bottom; }
+      .hud-wheel { transform: translate(-50%, -50%) scale(0.75); }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <nav class="topnav">
+    <a class="brand" href="#top">
+      <span class="brand-mark">AF</span>
+      <span class="brand-title">AFTERFALL</span>
+      <span class="brand-sub">暂定 · v0.119</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#story">核心切片</a></li>
+      <li><a href="#gameplay">双层玩法</a></li>
+      <li><a href="#hud-demo">伪实机演示</a></li>
+      <li><a href="#squad">核心同伴</a></li>
+      <li><a href="#gallery">概念图集</a></li>
+      <li><a href="#architecture">底层架构</a></li>
+      <li><a href="#roadmap">研发路线</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-ghost" id="btn-fullscreen" type="button">全屏演示</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-bg" style="background-image: url('assets/01_key_art.jpg');"></div>
+    <div class="hero-scrim"></div>
+    <div class="container hero-inner">
+      <div class="hero-badges">
+        <span class="badge cyan">SINGLE-PLAYER · PC / UE5</span>
+        <span class="badge amber">战术搜打撤 × 自主同伴沙盒</span>
+        <span class="badge">纯规则离线运行 · 无需 LLM</span>
+      </div>
+      <h1>AFTERFALL <span>（暂定）</span></h1>
+      <p class="hero-tagline">你离开之后，她们依然在过自己的一天。</p>
+      <p class="hero-desc">
+        一款以高自主性二次元同伴为核心的单机末世生存沙盒。你可以在第一人称下带领四人小队深入废弃综合医院搜打撤，也可以在主世界建造据点、经营生产、参与多势力博弈——或者不做领袖，只做一名自由幸存者，看由规则驱动的世界在你缺席时真实演化。
+      </p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="#hud-demo">查看伪实机与 HUD 演示</a>
+        <a class="btn-secondary" href="#architecture">查看系统架构与试算验证</a>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-num">63<em>篇</em></div>
+          <div class="kpi-label">完备系统与数值设计文档（v0.119）</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">30<em>套</em></div>
+          <div class="kpi-label">可运行的离线 Python 逻辑仿真试算</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">0<em>依赖</em></div>
+          <div class="kpi-label">纯规则效用 AI 与台词匹配，离线单机运行</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">UE5<em>双轨</em></div>
+          <div class="kpi-label">玩法逻辑与二次元偏写实美术并行推进</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STORY SLICE -->
+  <section id="story">
+    <div class="container">
+      <div class="sec-kicker">01 · CORE EXPERIENCE</div>
+      <h2 class="sec-title">不是脚本演出，而是规则交汇出的故事</h2>
+      <p class="sec-lead">
+        许多沙盒游戏在玩家转身离开后就会静止。Afterfall 的设计起点很简单：如果库存、路线、通信盲区、个人性格和人际关系都在独立运转，一个普通的清晨会发生什么？
+      </p>
+      <div class="story-grid">
+        <div class="story-quote">
+          <p>清晨，别墅里的急救药见底。<strong>伊芙</strong>提议去废弃综合医院补给。你决定留守处理据点事务，婉拒了同行邀请；她便另约<strong>克莱尔</strong>和<strong>薇拉</strong>出发。</p>
+          <p>午后医院地下室传来求救信号，但你正在另一片区域搜索，无线电又一度中断。等你终于赶到时，邻近据点的巡逻队已经救走了伊芙和薇拉；与队伍失散的克莱尔独自突围，几天后在另一座社区安顿了下来。</p>
+          <p class="story-note">
+            这段经历没有写死过场剧情——它由药品库存、伊芙的行动力、地下室断联、巡逻队路线与成员间关系共同产生。再次重逢时，每个人只谈自己亲眼所见或实际听闻的部分，每一次误会与和解都可追溯到此前真实发生的选择。
+          </p>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-head">
+            <div>游戏时间</div>
+            <div>世界里真实发生的事</div>
+            <div>玩家实际能确认的情报</div>
+          </div>
+          <div class="timeline-row">
+            <div class="t-time">08:15</div>
+            <div class="t-world">伊芙邀约遭拒后，重新评估风险并改约克莱尔、薇拉组成三人小队出发。</div>
+            <div class="t-player"><span class="t-tag ok">现场目击</span> 你看见她们带走步枪弹药并离开别墅，知晓原定目的地为医院。</div>
+          </div>
+          <div class="timeline-row">
+            <div class="t-time">13:30</div>
+            <div class="t-world">地下室遭遇尸群，薇拉倒地；无线电受建筑结构干扰，求救未能即时传出。</div>
+            <div class="t-player"><span class="t-tag mute">信号中断</span> 地图与财务面板均不泄露伤亡，仅保留最后一次联系时间与位置。</div>
+          </div>
+          <div class="timeline-row">
+            <div class="t-time">13:45</div>
+            <div class="t-world">邻镇巡逻队循枪声介入，救走伊芙与薇拉；克莱尔被迫从西侧排水口单独撤离。</div>
+            <div class="t-player"><span class="t-tag mute">等待回执</span> 直到进入通信覆盖或遇见目击者，玩家才陆续拼出零散经过。</div>
+          </div>
+          <div class="timeline-row">
+            <div class="t-time">数日后</div>
+            <div class="t-world">克莱尔在邻近社区找到住处与工作，保留对当天的个人记忆与关系变化。</div>
+            <div class="t-player"><span class="t-tag ok">重逢追溯</span> 见面时依据她当时已知的事实触发对话；若有新证词，误会可被真正澄清。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY DUAL LOOP -->
+  <section id="gameplay">
+    <div class="container">
+      <div class="sec-kicker">02 · GAMEPLAY LOOP</div>
+      <h2 class="sec-title">微观战术搜打撤 × 宏观末世沙盒</h2>
+      <p class="sec-lead">
+        玩家只操作自己，不绑死单一职业或必须当领袖。外部探索区的紧绷交火与主世界的长期经营，共用同一套物品归属、角色成长、经济账本与世界时钟。
+      </p>
+
+      <div class="cards-3">
+        <div class="card">
+          <div class="card-index">LOOP 01 · EXTRACTION</div>
+          <h3>第一人称四人小队搜打撤</h3>
+          <p>首张手工地图为完整多楼层废弃综合医院。每图默认最多五支独立小队（每队至多四人），所有队伍共享同一轮容器库存。</p>
+          <ul>
+            <li>五处随机出生点绑定对侧两处常驻出口，避免直线速通</li>
+            <li>真实搜索耗时、12 格独立背包与物资守恒，绝不凭空刷新</li>
+            <li>同伴会独立开柜报数、掩护换弹、抢救倒地队友</li>
+            <li>玩家阵亡后二号位自动接管指挥，带实际物资尝试整队撤离</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-index">LOOP 02 · AUTONOMOUS SQUAD</div>
+          <h3>活在规则里的核心同伴</h3>
+          <p>核心同伴与普通士兵严格分层：士兵无技能、阵亡永久扣减；核心同伴拥有唯一身份、个人记忆与长期人生目标。</p>
+          <ul>
+            <li>7 维独立单向关系 + 8 项性格倾向 + 24 项人生目标库</li>
+            <li>拥有私人存款、装备产权、保险保单与自主消费意愿</li>
+            <li>按自身判断回应命令、提出配装或撤退建议，甚至拒绝不合理指令</li>
+            <li>离线预写台词库经“事实硬条件”过滤后再按性格选口吻</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-index">LOOP 03 · LIVING SANDBOX</div>
+          <h3>自由身份与多势力演化</h3>
+          <p>你可以独行接委托、在协会交易或加入他人社区领工资；也可以框地建据点、铺设生产科研链，与其他势力结盟或开战。</p>
+          <ul>
+            <li>中立协会提供永久安全区、统一交易所、委托中心与 3 天复活兜底</li>
+            <li>成熟据点可生产绝大部分常规物资，稀有高阶材料仍需外部争夺</li>
+            <li>支持放权代理与权力交接，核心 NPC 具备独立建城与势力分裂能力</li>
+            <li>离开视野后世界按统一事件时钟分段推进，退出游戏世界完全停止</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Custom Vector SVG: Dual Loop -->
+      <div class="diagram-box">
+        <div class="diagram-caption">
+          <strong>架构图 A · 双层玩法与资源闭环</strong>
+          <span>主世界持续演化 ↔ 外部探索区高风险获取 · 单一物权账本贯通</span>
+        </div>
+        <svg viewBox="0 0 1120 340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38d9e8"/>
+            </marker>
+            <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f5b942"/>
+            </marker>
+          </defs>
+          <!-- Left Box: Overworld -->
+          <rect x="20" y="24" width="440" height="292" rx="10" fill="#101823" stroke="rgba(56,217,232,0.42)" stroke-width="1.5"/>
+          <text x="42" y="54" fill="#38d9e8" font-size="12" font-family="monospace" font-weight="700">MACRO LAYER · 主世界沙盒与据点经营</text>
+          <rect x="42" y="72" width="190" height="68" rx="6" fill="#162130" stroke="rgba(255,255,255,0.12)"/>
+          <text x="56" y="96" fill="#eef3f8" font-size="13.5" font-weight="600">据点生活与私人住宅</text>
+          <text x="56" y="118" fill="#90a3b7" font-size="11.5">吃饭休息 · 社交邀约 · 整备配装</text>
+
+          <rect x="248" y="72" width="190" height="68" rx="6" fill="#162130" stroke="rgba(255,255,255,0.12)"/>
+          <text x="262" y="96" fill="#eef3f8" font-size="13.5" font-weight="600">建筑生产与科技研发</text>
+          <text x="262" y="118" fill="#90a3b7" font-size="11.5">农食水电 · 常规自给 · 岗位排班</text>
+
+          <rect x="42" y="156" width="190" height="68" rx="6" fill="#162130" stroke="rgba(255,255,255,0.12)"/>
+          <text x="56" y="180" fill="#eef3f8" font-size="13.5" font-weight="600">协会交易所与委托中心</text>
+          <text x="56" y="202" fill="#90a3b7" font-size="11.5">动态保底价 · 跨势力委托 · 保险</text>
+
+          <rect x="248" y="156" width="190" height="68" rx="6" fill="#162130" stroke="rgba(255,255,255,0.12)"/>
+          <text x="262" y="180" fill="#eef3f8" font-size="13.5" font-weight="600">资源点、车队与外交战争</text>
+          <text x="262" y="202" fill="#90a3b7" font-size="11.5">插旗运输 · 协防停战 · 权力交接</text>
+
+          <rect x="42" y="240" width="396" height="54" rx="6" fill="rgba(56,217,232,0.08)" stroke="rgba(56,217,232,0.3)"/>
+          <text x="240" y="264" text-anchor="middle" fill="#cfe9f5" font-size="12.5" font-weight="600">玩家离开后由统一世界时钟推进 · 核心 NPC 自主出勤与生活</text>
+          <text x="240" y="282" text-anchor="middle" fill="#89a2b8" font-size="11">仅通过真实通信与目击同步情报，不提前泄露战损</text>
+
+          <!-- Center Arrows -->
+          <path d="M 466 112 L 646 112" stroke="#38d9e8" stroke-width="2" marker-end="url(#arr-c)"/>
+          <rect x="488" y="76" width="136" height="28" rx="4" fill="#121d2a" stroke="rgba(56,217,232,0.4)"/>
+          <text x="556" y="95" text-anchor="middle" fill="#38d9e8" font-size="11.5" font-weight="600">编队 · 备弹 · 委派目标</text>
+          <text x="556" y="132" text-anchor="middle" fill="#8ba0b5" font-size="11">锁定成员、技能与掉落模式</text>
+
+          <path d="M 646 226 L 466 226" stroke="#f5b942" stroke-width="2" marker-end="url(#arr-a)"/>
+          <rect x="482" y="190" width="148" height="28" rx="4" fill="#1f1b12" stroke="rgba(245,185,66,0.45)"/>
+          <text x="556" y="209" text-anchor="middle" fill="#f5b942" font-size="11.5" font-weight="600">整队撤离 · 入库与津贴</text>
+          <text x="556" y="247" text-anchor="middle" fill="#b3a17b" font-size="11">高阶材料 · 记忆关系 · 保险理赔</text>
+
+          <!-- Right Box: Extraction -->
+          <rect x="656" y="24" width="444" height="292" rx="10" fill="#13161e" stroke="rgba(245,185,66,0.42)" stroke-width="1.5"/>
+          <text x="678" y="54" fill="#f5b942" font-size="12" font-family="monospace" font-weight="700">MICRO LAYER · 外部探索区（搜打撤实机）</text>
+
+          <rect x="678" y="72" width="192" height="68" rx="6" fill="#1a1f2b" stroke="rgba(255,255,255,0.12)"/>
+          <text x="692" y="96" fill="#eef3f8" font-size="13.5" font-weight="600">立体医院多区探索</text>
+          <text x="692" y="118" fill="#90a3b7" font-size="11.5">高/中/低资源区 · 5 出生 × 6 出口</text>
+
+          <rect x="886" y="72" width="192" height="68" rx="6" fill="#1a1f2b" stroke="rgba(255,255,255,0.12)"/>
+          <text x="900" y="96" fill="#eef3f8" font-size="13.5" font-weight="600">第一人称枪战与威胁</text>
+          <text x="900" y="118" fill="#90a3b7" font-size="11.5">腰射/开镜 · 游荡/疾行/嘶鸣者</text>
+
+          <rect x="678" y="156" width="192" height="68" rx="6" fill="#1a1f2b" stroke="rgba(255,255,255,0.12)"/>
+          <text x="692" y="180" fill="#eef3f8" font-size="13.5" font-weight="600">四人小队战术协同</text>
+          <text x="692" y="202" fill="#90a3b7" font-size="11.5">六格轮盘 · 自主搜药 · 倒地救援</text>
+
+          <rect x="886" y="156" width="192" height="68" rx="6" fill="#1a1f2b" stroke="rgba(255,255,255,0.12)"/>
+          <text x="900" y="180" fill="#eef3f8" font-size="13.5" font-weight="600">守恒库存与唯一结算</text>
+          <text x="900" y="202" fill="#90a3b7" font-size="11.5">共享容器 · 阵亡交权 · 8 秒整队撤离</text>
+
+          <rect x="678" y="240" width="400" height="54" rx="6" fill="rgba(245,185,66,0.08)" stroke="rgba(245,185,66,0.32)"/>
+          <text x="878" y="264" text-anchor="middle" fill="#f7e2b2" font-size="12.5" font-weight="600">同图默认最多 5 支独立队伍共享同一轮库存与敌情</text>
+          <text x="878" y="282" text-anchor="middle" fill="#b4a37d" font-size="11">单人先走不可撤离 · 倒地须救起 · 带出物与任务达标分别判定</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE FAKE GAMEPLAY HUD STUDIO -->
+  <section id="hud-demo">
+    <div class="container">
+      <div class="sec-kicker">03 · IN-ENGINE MOCKUP &amp; HUD</div>
+      <h2 class="sec-title">伪实机概念演示与已定稿 HUD 规范</h2>
+      <p class="sec-lead">
+        以下画面严格遵循已确认的《第一人称 HUD（57 章）》《背包与仓库（58 章）》《撤离界面（59 章）》规范制作。你可以切换五个核心实机情景，或开关 HUD / 战术指挥轮盘，直观检视信息层级与二次元偏写实画面融合效果。
+      </p>
+
+      <div class="hud-studio">
+        <div class="hud-toolbar">
+          <div class="scene-tabs" id="scene-tabs">
+            <button class="scene-tab active" data-scene="search" type="button">01 药房协同搜刮</button>
+            <button class="scene-tab" data-scene="combat" type="button">02 连廊交火与指挥轮盘</button>
+            <button class="scene-tab" data-scene="extract" type="button">03 门诊推进与整队撤离</button>
+            <button class="scene-tab" data-scene="ads" type="button">04 右键开镜（ADS）实机</button>
+            <button class="scene-tab" data-scene="armory" type="button">05 整备室与 12 格背包</button>
+          </div>
+          <div class="hud-toggles">
+            <button class="toggle-btn on" id="btn-toggle-hud" type="button">HUD: ON</button>
+            <button class="toggle-btn on" id="btn-toggle-wheel" type="button">指挥轮盘: AUTO</button>
+          </div>
+        </div>
+
+        <div class="viewport-wrap" id="hud-viewport">
+          <img class="viewport-img" id="vp-img" src="assets/02_fps_search.jpg" alt="伪实机场景预览" />
+
+          <!-- Overlay: Scene 1 Search -->
+          <div class="hud-layer" id="hud-search">
+            <div class="hud-vignette"></div>
+            <div class="hud-top">
+              <div class="hud-loc">
+                <span class="hud-loc-main">废弃综合医院 · 中心药房 1F</span>
+                <span class="hud-loc-sub">东侧入场 · 合法出口：西花园 / 西排水口</span>
+              </div>
+              <div class="hud-compass">
+                <div class="compass-ticks">240 · · <b>W</b> · · 300 · · 330</div>
+                <div class="compass-caret"></div>
+              </div>
+              <div class="hud-obj">
+                <div class="hud-obj-title">药品 2/4 · 队伍携带</div>
+                <div class="hud-obj-sub">伊芙持有 1 · 薇拉正在搜查发药柜</div>
+              </div>
+            </div>
+
+            <div class="hud-crosshair">
+              <span class="ch-l"></span><span class="ch-r"></span><span class="ch-t"></span><span class="ch-b"></span><span class="ch-dot"></span>
+            </div>
+            <div class="hud-interact"><kbd>F</kbd><span>搜索药柜 · 1.2s（未探索）</span></div>
+
+            <div class="hud-bl">
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/eve.png" alt="伊芙" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">伊芙</span><span class="mate-dist">9m · 走廊拱门</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:94%"></div></div>
+                  <div class="mate-state">掩护警戒 · 持有药品 ×1</div>
+                </div>
+                <span class="mate-tag">自卫</span>
+              </div>
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/vera.png" alt="薇拉" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">薇拉</span><span class="mate-dist">6m · 药房左侧</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:100%"></div></div>
+                  <div class="mate-state">自主搜索药柜（72%）</div>
+                </div>
+                <span class="mate-tag">静默</span>
+              </div>
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/claire.png" alt="克莱尔" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">克莱尔</span><span class="mate-dist">18m · 门诊大厅</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:82%"></div></div>
+                  <div class="mate-state">侧翼巡逻 · 听声侦察中</div>
+                </div>
+                <span class="mate-tag">自卫</span>
+              </div>
+              <div class="player-hp">
+                <div class="player-hp-top">
+                  <div class="player-hp-num">100<span>/ 100 HP</span></div>
+                  <div class="player-stance">小队纪律：分组 · 背包 7/12</div>
+                </div>
+                <div class="hp-segments">
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-br">
+              <div class="hud-skills">
+                <div class="skill-pill"><kbd>Q</kbd>战术烟雾</div>
+                <div class="skill-pill"><kbd>E</kbd>便携护盾</div>
+                <div class="skill-pill"><kbd>4</kbd>急救包 ×1</div>
+              </div>
+              <div class="weapon-box">
+                <div class="weapon-name"><span>AR-03 突击步枪 · 连发</span><span>[1] 主武器</span></div>
+                <div class="weapon-ammo">28 <span>/ 120</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overlay: Scene 2 Combat + Wheel -->
+          <div class="hud-layer hidden" id="hud-combat">
+            <div class="hud-vignette"></div>
+            <div class="hud-top">
+              <div class="hud-loc">
+                <span class="hud-loc-main">废弃综合医院 · 二层玻璃连廊</span>
+                <span class="hud-loc-sub">嘶鸣者预警 · 无线电局部受干扰</span>
+              </div>
+              <div class="hud-compass">
+                <div class="compass-ticks">330 · · <b>N</b> · · 030 · · 060</div>
+                <div class="compass-caret"></div>
+              </div>
+              <div class="hud-obj" style="border-right-color: var(--coral);">
+                <div class="hud-obj-title" style="color: #ff8e97;">紧急 · 薇拉倒地待救（22s）</div>
+                <div class="hud-obj-sub">点伤员头像或按 F 施救 · 药品 3/4</div>
+              </div>
+            </div>
+
+            <div class="hud-wheel" id="tactical-wheel">
+              <div class="wheel-ring">
+                <div class="wheel-node top">跟随</div>
+                <div class="wheel-node tr">驻守 · 连廊</div>
+                <div class="wheel-node br active">集火 · 嘶鸣者</div>
+                <div class="wheel-node bot">撤退 · 西花园</div>
+                <div class="wheel-node bl">掩护 · 薇拉</div>
+                <div class="wheel-node tl">停火</div>
+                <div class="wheel-center">
+                  <strong>全队指令</strong>
+                  <span>松开中键确认</span>
+                </div>
+                <div class="wheel-disc">
+                  <span class="disc-chip">停火</span>
+                  <span class="disc-chip">静默</span>
+                  <span class="disc-chip">自卫</span>
+                  <span class="disc-chip on">主动</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-bl">
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/claire.png" alt="克莱尔" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">克莱尔</span><span class="mate-dist">7m · 左侧立柱</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:76%"></div></div>
+                  <div class="mate-state">压制射击 · 正在换弹（1.4s）</div>
+                </div>
+                <span class="mate-tag">主动</span>
+              </div>
+              <div class="mate-card downed">
+                <img class="mate-avatar" src="assets/portraits/vera.png" alt="薇拉" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">薇拉</span><span class="mate-dist">5m · 前方掩体</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:32%"></div></div>
+                  <div class="mate-state">倒地待救 22s · 爬向掩体</div>
+                </div>
+                <span class="mate-tag">求救</span>
+              </div>
+              <div class="mate-card lost">
+                <img class="mate-avatar" src="assets/portraits/eve.png" alt="伊芙" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">伊芙</span><span class="mate-dist">失联</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:88%"></div></div>
+                  <div class="mate-state">最后联系：地下楼梯 · 13:32</div>
+                </div>
+                <span class="mate-tag">无信号</span>
+              </div>
+              <div class="player-hp">
+                <div class="player-hp-top">
+                  <div class="player-hp-num">72<span>/ 100 HP</span></div>
+                  <div class="player-stance" style="color:var(--amber)">受击警戒 · 备弹充足</div>
+                </div>
+                <div class="hp-segments">
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                  <span class="hp-seg on"></span><span class="hp-seg warn"></span><span class="hp-seg"></span><span class="hp-seg"></span><span class="hp-seg"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-br">
+              <div class="hud-skills">
+                <div class="skill-pill cd"><kbd>Q</kbd>烟雾 14s</div>
+                <div class="skill-pill"><kbd>E</kbd>护盾就绪</div>
+                <div class="skill-pill"><kbd>4</kbd>急救包 ×1</div>
+              </div>
+              <div class="weapon-box" style="border-right-color: var(--amber);">
+                <div class="weapon-name"><span>AR-03 突击步枪 · 建议换弹</span><span>[1] 主武器</span></div>
+                <div class="weapon-ammo low">07 <span>/ 84</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overlay: Scene 3 Extraction -->
+          <div class="hud-layer hidden" id="hud-extract">
+            <div class="hud-vignette"></div>
+            <div class="hud-top">
+              <div class="hud-loc">
+                <span class="hud-loc-main">废弃综合医院 · 门诊大厅 1F</span>
+                <span class="hud-loc-sub">东侧入场 · 整队向西侧花园外门撤离</span>
+              </div>
+              <div class="hud-compass">
+                <div class="compass-ticks">240 · · <b>W</b> · · 300 · · 330</div>
+                <div class="compass-caret"></div>
+              </div>
+              <div class="hud-obj" style="border-right-color: var(--green);">
+                <div class="hud-obj-title" style="color: var(--green);">药品 4/4 · 任务目标已达标</div>
+                <div class="hud-obj-sub">额外携带：医用凝胶 ×1 · 机械零件 ×4</div>
+              </div>
+            </div>
+
+            <div class="hud-extract-bar">
+              <div class="extract-row">
+                <span>撤离指令生效 · 西侧花园外门（82m）</span>
+                <span class="extract-timer">4/4 存活</span>
+              </div>
+              <div style="font-size:11px; color: var(--text-1); margin-top:2px;">全员进入对侧常驻出口后启动 8 秒撤离倒计时 · 受击不打断</div>
+              <div class="extract-progress"><div class="extract-fill" style="width:72%;"></div></div>
+            </div>
+
+            <div class="hud-crosshair">
+              <span class="ch-l"></span><span class="ch-r"></span><span class="ch-t"></span><span class="ch-b"></span><span class="ch-dot"></span>
+            </div>
+
+            <div class="hud-bl">
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/eve.png" alt="伊芙" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">伊芙</span><span class="mate-dist">6m · 左翼前出</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:86%"></div></div>
+                  <div class="mate-state">已停止搜刮 · 转向撤离方向</div>
+                </div>
+                <span class="mate-tag">撤离</span>
+              </div>
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/claire.png" alt="克莱尔" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">克莱尔</span><span class="mate-dist">9m · 后方断后</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:68%"></div></div>
+                  <div class="mate-state">掩护侧翼 · 持有药品 ×2</div>
+                </div>
+                <span class="mate-tag">撤离</span>
+              </div>
+              <div class="mate-card">
+                <img class="mate-avatar" src="assets/portraits/vera.png" alt="薇拉" />
+                <div class="mate-meta">
+                  <div class="mate-head"><span class="mate-name">薇拉</span><span class="mate-dist">4m · 紧跟队长</span></div>
+                  <div class="mate-hp-track"><div class="mate-hp-bar" style="width:58%"></div></div>
+                  <div class="mate-state">已救起归队 · 持有药品 ×2</div>
+                </div>
+                <span class="mate-tag">撤离</span>
+              </div>
+              <div class="player-hp">
+                <div class="player-hp-top">
+                  <div class="player-hp-num">85<span>/ 100 HP</span></div>
+                  <div class="player-stance">队长已下达撤离令 · 背包 12/12</div>
+                </div>
+                <div class="hp-segments">
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg"></span><span class="hp-seg"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-br">
+              <div class="weapon-box">
+                <div class="weapon-name"><span>AR-03 突击步枪 · 掩护推进</span><span>[1] 主武器</span></div>
+                <div class="weapon-ammo">19 <span>/ 42</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overlay: Scene 4 ADS (per docs/57-hud.md: keep compass, fade out regular tasks & markers) -->
+          <div class="hud-layer hidden" id="hud-ads">
+            <div class="hud-vignette" style="background: radial-gradient(circle at center, transparent 42%, rgba(5,9,14,0.68) 100%);"></div>
+            <div class="hud-top">
+              <div class="hud-loc" style="opacity:0.42">
+                <span class="hud-loc-main">废弃综合医院 · 门诊大厅 1F</span>
+                <span class="hud-loc-sub">开镜中 · 自动淡出常规任务与冗余地标</span>
+              </div>
+              <div class="hud-compass">
+                <div class="compass-ticks">255 · · <b>W</b> · · 285 · · 300</div>
+                <div class="compass-caret"></div>
+              </div>
+              <div></div>
+            </div>
+
+            <div class="hud-bl" style="opacity:0.62">
+              <div class="player-hp">
+                <div class="player-hp-top">
+                  <div class="player-hp-num">100<span>/ 100 HP</span></div>
+                  <div class="player-stance">ADS 精准瞄准 · 移速 55%</div>
+                </div>
+                <div class="hp-segments">
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                  <span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span><span class="hp-seg on"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-br" style="opacity:0.75">
+              <div class="weapon-box">
+                <div class="weapon-name"><span>AR-03 突击步枪 · 点射稳定</span><span>全息 1×</span></div>
+                <div class="weapon-ammo">24 <span>/ 120</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overlay: Scene 5 Armory Loadout -->
+          <div class="hud-layer hidden" id="hud-armory">
+            <div class="hud-vignette"></div>
+            <div class="hud-top">
+              <div class="hud-loc">
+                <span class="hud-loc-main">北岸据点 · 整备与仓库（伊芙）</span>
+                <span class="hud-loc-sub">Tab 整备模式 · 私人财产与势力公仓分开结算</span>
+              </div>
+              <div></div>
+              <div class="hud-obj">
+                <div class="hud-obj-title">私账 26,500 · 公账 58,400</div>
+                <div class="hud-obj-sub">保险生效：2 件装备 · 仅怪物致死理赔</div>
+              </div>
+            </div>
+
+            <div class="hud-inv-left">
+              <div class="equip-slot rare"><small>PRIMARY · 主武器</small><strong>AR-03 步枪（蓝）</strong></div>
+              <div class="equip-slot"><small>SECONDARY · 副武器</small><strong>P-12 战术手枪</strong></div>
+              <div class="equip-slot"><small>MELEE · 近战</small><strong>战术短刀</strong></div>
+              <div class="equip-slot rare"><small>ARMOR · 躯干护甲</small><strong>轻型防弹插板（已投保）</strong></div>
+              <div class="equip-slot"><small>HEAD · 头盔</small><strong>战术通信头盔</strong></div>
+              <div class="equip-slot"><small>PACK · 背包</small><strong>12 格野战背包</strong></div>
+            </div>
+
+            <div class="hud-inv-right">
+              <div>
+                <div class="inv-head">
+                  <strong>个人背包（非拼图 · 按格计容）</strong>
+                  <span>已用 10 / 12 格</span>
+                </div>
+                <div class="inv-grid">
+                  <div class="inv-cell sel"><img src="assets/icons/ar_purple.png" alt="紫枪"/><span>AR-03（紫）</span><em>2 格</em></div>
+                  <div class="inv-cell sel"><img src="assets/icons/ar_purple.png" alt="占格" style="opacity:0.25"/><span>长枪占格</span><em>私产</em></div>
+                  <div class="inv-cell task"><img src="assets/icons/pills.png" alt="目标药品"/><span>目标药品</span><em>3/4</em></div>
+                  <div class="inv-cell"><img src="assets/icons/gel.png" alt="医用凝胶"/><span>医用凝胶</span><em>1/10</em></div>
+                  <div class="inv-cell"><img src="assets/icons/ammo.png" alt="步枪弹药"/><span>步枪弹药</span><em>60/60</em></div>
+                  <div class="inv-cell"><img src="assets/icons/ammo.png" alt="步枪弹药"/><span>步枪弹药</span><em>60/60</em></div>
+                  <div class="inv-cell"><img src="assets/icons/smoke.png" alt="烟雾弹"/><span>战术烟雾</span><em>2/2</em></div>
+                  <div class="inv-cell"><img src="assets/icons/medkit.png" alt="急救包"/><span>急救包</span><em>2/2</em></div>
+                  <div class="inv-cell"><img src="assets/icons/water.png" alt="饮用水"/><span>饮用水</span><em>2/2</em></div>
+                  <div class="inv-cell"><img src="assets/icons/gears.png" alt="机械零件"/><span>机械零件</span><em>4/4</em></div>
+                  <div class="inv-cell" style="opacity:0.45"><span>空位</span><em>—</em></div>
+                  <div class="inv-cell" style="opacity:0.45"><span>空位</span><em>—</em></div>
+                </div>
+              </div>
+              <div class="inv-compare">
+                <strong>AR-03 突击步枪（精良 · 紫）</strong>
+                <div class="inv-stat-row"><span>单发基础伤害</span><span>35 → <b>42 (+20%)</b></span></div>
+                <div class="inv-stat-row"><span>物权归属</span><span>自搜私有 · 可赠予伊芙</span></div>
+                <div class="inv-stat-row"><span>脱战等格互换</span><span>10/12 → 10/12（不超容）</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-caption-bar">
+          <div id="hud-caption"><strong>当前展示：01 医院药房协同搜刮</strong> — 中央视野完全留空；青色表示队友生效态，暖黄追踪队伍药品，队友正在独立搜柜并守门警戒。</div>
+          <span style="font-family:var(--mono); font-size:11.5px; color:var(--text-2);">概念合成预览 · 按 docs/57–59 规格还原</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE SQUAD DOSSIERS -->
+  <section id="squad">
+    <div class="container">
+      <div class="sec-kicker">04 · CORE COMPANIONS</div>
+      <h2 class="sec-title">三位核心同伴：同一件事，三种人生与判断</h2>
+      <p class="sec-lead">
+        核心同伴不是预设台词的立绘皮肤。她们在 8 项性格倾向与 7 维单向关系上各自独立——面对同样的一声求救或一盒稀缺药品，会基于自身利他度、友情、风险评估与过往记忆做出截然不同的选择。
+      </p>
+
+      <div class="char-grid">
+        <div class="char-card">
+          <div class="char-top">
+            <img class="char-portrait" src="assets/portraits/eve.png" alt="伊芙" />
+            <div>
+              <div class="char-name">伊芙 <span>EVE</span></div>
+              <div class="char-role">副队长 · 突击与路线统筹</div>
+            </div>
+          </div>
+          <div class="char-body">
+            <div class="trait-row">
+              <span class="trait">高责任心</span><span class="trait">高独立性</span><span class="trait">冷静克制</span>
+            </div>
+            <p>擅长在缺药或突发减员时快速接管局面。玩家阵亡时默认由她顺位接任队长，根据剩余弹药、伤员位置与已知出口权衡继续搜刮还是立即撤离。</p>
+            <div class="char-quote">「这次多亏你折回来。路线记下了，剩下的路我自己能走。」</div>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-top">
+            <img class="char-portrait" src="assets/portraits/claire.png" alt="克莱尔" />
+            <div>
+              <div class="char-name">克莱尔 <span>CLAIRE</span></div>
+              <div class="char-role">前锋侦察 · 火力压制</div>
+            </div>
+          </div>
+          <div class="char-body">
+            <div class="trait-row">
+              <span class="trait">高勇敢</span><span class="trait">高行动力</span><span class="trait">重私交</span>
+            </div>
+            <p>据点缺物资时最容易主动发起外出邀约。她对陌生人未必热心，但只要友情足够深，即使自身极度饥饿也会顺路摸完口粮后咬牙折返救人。</p>
+            <div class="char-quote">「别管我，我这边能压住楼梯口！先把薇拉拉到柱子后面！」</div>
+          </div>
+        </div>
+
+        <div class="char-card">
+          <div class="char-top">
+            <img class="char-portrait" src="assets/portraits/vera.png" alt="薇拉" />
+            <div>
+              <div class="char-name">薇拉 <span>VERA</span></div>
+              <div class="char-role">战地医疗 · 后勤与诊所目标</div>
+            </div>
+          </div>
+          <div class="char-body">
+            <div class="trait-row">
+              <span class="trait">高利他</span><span class="trait">谨慎细心</span><span class="trait">长期目标：建诊所</span>
+            </div>
+            <p>倾向静默绕行与低风险搜药，听见楼上交火时会主动建议改走地下通道。她有清晰的长期人生愿望——若据点持续忽视医疗安全，她也可能选择离开去寻找更合适的社区。</p>
+            <div class="char-quote">「上次就是在这间地下室救的人。这回进门前先留一条退路。」</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="container">
+      <div class="sec-kicker">05 · VISUAL CONCEPT GALLERY</div>
+      <h2 class="sec-title">二次元偏写实：场景与氛围概念图集</h2>
+      <p class="sec-lead">
+        视觉定位介于“写实硬核”与“纯卡通”之间——参考《卡拉彼丘》《明日方舟：终末地》的干净半风格化 PBR 路线：建筑结构与光影保持扎实写实，表面降噪更清透，让 3D 二次元角色自然融入末世医院与城市场景。点击任意画面可全屏查看。
+      </p>
+
+      <div class="gallery-grid" id="concept-gallery">
+        <div class="gallery-item wide" data-full="assets/01_key_art.jpg" data-title="01 · 主视觉 Key Art：废弃综合医院外院集结">
+          <img class="gallery-thumb" src="assets/01_key_art.jpg" alt="废弃综合医院外院集结" />
+          <div class="gallery-meta">
+            <h4>01 · 废弃综合医院外院集结（Key Art）</h4>
+            <p>现代多层医疗建筑体量 + 清冷斜射日光与微雾，伊芙、克莱尔、薇拉战术集结</p>
+          </div>
+        </div>
+        <div class="gallery-item" data-full="assets/02_fps_search.jpg" data-title="02 · 医院中心药房：多房间隔断与协同搜索">
+          <img class="gallery-thumb" src="assets/02_fps_search.jpg" alt="中心药房协同搜索" />
+          <div class="gallery-meta">
+            <h4>02 · 中心药房协同搜索</h4>
+            <p>发药窗、隔断柜台与深廊拱门构成真实探索动线</p>
+          </div>
+        </div>
+        <div class="gallery-item" data-full="assets/03_fps_combat.jpg" data-title="03 · 二层玻璃连廊：中距交火与立体高差">
+          <img class="gallery-thumb" src="assets/03_fps_combat.jpg" alt="二层玻璃连廊交火" />
+          <div class="gallery-meta">
+            <h4>03 · 二层玻璃连廊交火</h4>
+            <p>俯瞰挑空门诊中庭，高视野伴随着双侧暴露与尸群逼近</p>
+          </div>
+        </div>
+        <div class="gallery-item" data-full="assets/04_fps_atrium.jpg" data-title="04 · 门诊大厅一层：开阔中庭与掩体推进">
+          <img class="gallery-thumb" src="assets/04_fps_atrium.jpg" alt="门诊大厅一层推进" />
+          <div class="gallery-meta">
+            <h4>04 · 门诊大厅一层推进</h4>
+            <p>挑空环廊、医疗十字立柱、翻倒担架与可搜索物资箱</p>
+          </div>
+        </div>
+        <div class="gallery-item" data-full="assets/05_fps_ads.jpg" data-title="05 · 第一人称开镜（ADS）：全息瞄具实机手感目标">
+          <img class="gallery-thumb" src="assets/05_fps_ads.jpg" alt="第一人称开镜 ADS" />
+          <div class="gallery-meta">
+            <h4>05 · 第一人称右键开镜（ADS）</h4>
+            <p>0.18 秒平滑举枪过渡、清晰全息瞄点与枪口遮挡校验</p>
+          </div>
+        </div>
+        <div class="gallery-item" data-full="assets/06_armory_loadout.jpg" data-title="06 · 据点整备室：3D 二次元角色与军械库照明">
+          <img class="gallery-thumb" src="assets/06_armory_loadout.jpg" alt="据点整备室" />
+          <div class="gallery-meta">
+            <h4>06 · 据点整备室角色预览</h4>
+            <p>冷青轮廓光分离 3D 二次元角色与深灰科幻军械库背景</p>
+          </div>
+        </div>
+        <div class="gallery-item wide" data-full="assets/07_gear_showcase.jpg" data-title="07 · 核心武器、护甲与搜刮物资 3D PBR 道具图鉴">
+          <img class="gallery-thumb" src="assets/07_gear_showcase.jpg" alt="核心物资道具图鉴" />
+          <div class="gallery-meta">
+            <h4>07 · 核心武器与搜刮物资 3D PBR 图鉴</h4>
+            <p>突击步枪、战术手枪、防弹插板、12 格背包、目标药品、医用凝胶与工业零件统一材质表现</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE & VALIDATION -->
+  <section id="architecture">
+    <div class="container">
+      <div class="sec-kicker">06 · SYSTEM ARCHITECTURE</div>
+      <h2 class="sec-title">离线自主 NPC 架构与工程一致性验证</h2>
+      <p class="sec-lead">
+        要让大型沙盒“活起来”又不崩坏，靠的不是堆砌黑盒大模型，而是清晰的决策分层、严格的信息边界与单一权威账本。在写大规模 UE 业务代码之前，我们已将关键规则拆解为 30 个离线可运行的 Python 仿真用例提前排雷。
+      </p>
+
+      <!-- Custom Vector SVG: NPC AI & World Sim Architecture -->
+      <div class="diagram-box">
+        <div class="diagram-caption">
+          <strong>架构图 B · 离线核心 NPC 自主智能与前后台世界模拟链路</strong>
+          <span>对应设计文档第 26–33、45、49、56 章 · 确定性可复现、支持存读档</span>
+        </div>
+        <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7fa6c4"/>
+            </marker>
+          </defs>
+          <!-- Top Pipeline (5 stages) -->
+          <rect x="20" y="28" width="194" height="128" rx="8" fill="#121c28" stroke="rgba(56,217,232,0.45)"/>
+          <text x="34" y="52" fill="#38d9e8" font-family="monospace" font-size="11" font-weight="700">01 · 感知与情报权限</text>
+          <text x="34" y="76" fill="#e8f1f8" font-size="12.5" font-weight="600">只用本人所知做判断</text>
+          <text x="34" y="98" fill="#92a6ba" font-size="11">• 视听/受击/队友报点</text>
+          <text x="34" y="116" fill="#92a6ba" font-size="11">• 无线电断联不透视</text>
+          <text x="34" y="134" fill="#92a6ba" font-size="11">• 记忆附来源与时效</text>
+
+          <path d="M 214 92 L 242 92" stroke="#7fa6c4" stroke-width="1.6" marker-end="url(#arr-w)"/>
+
+          <rect x="244" y="28" width="194" height="128" rx="8" fill="#121c28" stroke="rgba(56,217,232,0.45)"/>
+          <text x="258" y="52" fill="#38d9e8" font-family="monospace" font-size="11" font-weight="700">02 · 两步效用决策</text>
+          <text x="258" y="76" fill="#e8f1f8" font-size="12.5" font-weight="600">判断细、动作简</text>
+          <text x="258" y="98" fill="#92a6ba" font-size="11">• Step 1 选主目标（9类动机）</text>
+          <text x="258" y="116" fill="#92a6ba" font-size="11">• Step 2 途中局部打断权衡</text>
+          <text x="258" y="134" fill="#92a6ba" font-size="11">• 8 性格 × 7 关系调权</text>
+
+          <path d="M 438 92 L 466 92" stroke="#7fa6c4" stroke-width="1.6" marker-end="url(#arr-w)"/>
+
+          <rect x="468" y="28" width="194" height="128" rx="8" fill="#121c28" stroke="rgba(56,217,232,0.45)"/>
+          <text x="482" y="52" fill="#38d9e8" font-family="monospace" font-size="11" font-weight="700">03 · 执行、协作与中断</text>
+          <text x="482" y="76" fill="#e8f1f8" font-size="12.5" font-weight="600">StateTree / 行为树</text>
+          <text x="482" y="98" fill="#92a6ba" font-size="11">• 掩护换位、错峰换弹</text>
+          <text x="482" y="116" fill="#92a6ba" font-size="11">• 队长倒地强制排险施救</text>
+          <text x="482" y="134" fill="#92a6ba" font-size="11">• 共享容器先占后取防复制</text>
+
+          <path d="M 662 92 L 690 92" stroke="#7fa6c4" stroke-width="1.6" marker-end="url(#arr-w)"/>
+
+          <rect x="692" y="28" width="194" height="128" rx="8" fill="#121c28" stroke="rgba(245,185,66,0.45)"/>
+          <text x="706" y="52" fill="#f5b942" font-family="monospace" font-size="11" font-weight="700">04 · 记忆与关系沉淀</text>
+          <text x="706" y="76" fill="#e8f1f8" font-size="12.5" font-weight="600">经历改变后续选择</text>
+          <text x="706" y="98" fill="#92a6ba" font-size="11">• 区分目击、转述与误会</text>
+          <text x="706" y="116" fill="#92a6ba" font-size="11">• 新证据可澄清旧误会</text>
+          <text x="706" y="134" fill="#92a6ba" font-size="11">• JSON 随世界存档保存</text>
+
+          <path d="M 886 92 L 914 92" stroke="#7fa6c4" stroke-width="1.6" marker-end="url(#arr-w)"/>
+
+          <rect x="916" y="28" width="184" height="128" rx="8" fill="#121c28" stroke="rgba(245,185,66,0.45)"/>
+          <text x="930" y="52" fill="#f5b942" font-family="monospace" font-size="11" font-weight="700">05 · 动态台词匹配</text>
+          <text x="930" y="76" fill="#e8f1f8" font-size="12.5" font-weight="600">零幻觉预写台词库</text>
+          <text x="930" y="98" fill="#92a6ba" font-size="11">• 先校验事实硬条件</text>
+          <text x="930" y="116" fill="#92a6ba" font-size="11">• 再按性格关系选口吻</text>
+          <text x="930" y="134" fill="#92a6ba" font-size="11">• 多人预警去重与冷却</text>
+
+          <!-- Feedback loop arrow -->
+          <path d="M 789 156 L 789 182 L 117 182 L 117 158" fill="none" stroke="rgba(245,185,66,0.55)" stroke-dasharray="5 4" stroke-width="1.4" marker-end="url(#arr-w)"/>
+          <text x="453" y="176" text-anchor="middle" fill="#c7b07c" font-size="11">经历反馈环：记忆、关系、人生目标与风险估计持续修正下一轮感知与决策</text>
+
+          <!-- Bottom Layer: Unified World Simulation & Authority -->
+          <rect x="20" y="210" width="526" height="114" rx="8" fill="#0f1a24" stroke="rgba(255,255,255,0.16)"/>
+          <text x="38" y="236" fill="#38d9e8" font-family="monospace" font-size="11.5" font-weight="700">UNIFIED WORLD CLOCK · 前后台无缝交接</text>
+          <text x="38" y="260" fill="#dce7f2" font-size="12.5">• 500m 现场：UE5 实时 3D 弹道、视线、掩体、动作与物理交互</text>
+          <text x="38" y="282" fill="#dce7f2" font-size="12.5">• 远处区域：按事件到期时刻分段推进（攻城、运水、发薪、救援、刷新）</text>
+          <text x="38" y="304" fill="#92a6ba" font-size="11.5">• 跨距切换与存读档仅由单一过程推进，不重复结算，退出游戏世界完全停止</text>
+
+          <rect x="574" y="210" width="526" height="114" rx="8" fill="#0f1a24" stroke="rgba(255,255,255,0.16)"/>
+          <text x="592" y="236" fill="#f5b942" font-family="monospace" font-size="11.5" font-weight="700">SINGLE SOURCE OF TRUTH · 物权与防漏洞权威账本</text>
+          <text x="592" y="260" fill="#dce7f2" font-size="12.5">• 背包、仓库、车队、尸体箱、保险与委托全部引用同一份物品批次</text>
+          <text x="592" y="282" fill="#dce7f2" font-size="12.5">• 明确切分自搜私产、借用、代背、军事缴获与委托交货，杜绝刷物</text>
+          <text x="592" y="304" fill="#92a6ba" font-size="11.5">• 仅一次有效结算锁：防分批撤离重发津贴、防读档重抽库存、防失守截胡</text>
+        </svg>
+      </div>
+
+      <div class="eng-grid">
+        <div class="eng-card">
+          <h4><span class="eng-dot"></span>为什么坚持纯规则而非 LLM？</h4>
+          <p>单机沙盒需要长周期稳定运行、零联网依赖、零 API 成本与可回归复现的因果链。通过效用决策、结构化记忆与事实硬校验台词匹配，保证角色既能展现显著性格差异，又绝不会说出“知道墙后敌情”或“无中生有许下承诺”的穿帮台词。</p>
+        </div>
+        <div class="eng-card">
+          <h4><span class="eng-dot" style="background:var(--amber)"></span>为什么先做全量边界审查（REVIEW.md）？</h4>
+          <p>沙盒搜打撤最怕跨系统漏洞：比如分批撤离重发津贴、据点失守瞬间在途货车归属错乱、复活绕过探索区技能锁定、断联期间靠财务页泄露队友死亡。我们提前冻结了 12 个跨系统边界验收用例（T01–T12），从设计源头封堵隐患。</p>
+        </div>
+      </div>
+
+      <table class="proof-table">
+        <thead>
+          <tr>
+            <th>离线仿真试算脚本</th>
+            <th>验证的系统规则</th>
+            <th>已跑通的实测数据摘要</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>examples/hospital_routes.py</code></td>
+            <td>医院 5 出生点 × 6 对侧出口、停电与铁门阻断可达性</td>
+            <td>完成 960 项组合路径与出口权限核验，确认最短通行 675–785m</td>
+          </tr>
+          <tr>
+            <td><code>examples/food_or_rescue.py</code></td>
+            <td>极度饥饿遇求救时的两步效用决策与性格分界</td>
+            <td>验证自私/高友情/利他三种角色分别走找食、顺路取食救人、直奔救援</td>
+          </tr>
+          <tr>
+            <td><code>examples/world_clock.py</code></td>
+            <td>跨图共用时钟、无线电失联补报与增援弹药窗口</td>
+            <td>精确验证 14:06 送达守住北门、14:07 晚到失守，断联期间零泄密</td>
+          </tr>
+          <tr>
+            <td><code>examples/population_clock.py</code></td>
+            <td>大规模后台人口供养与事件调度核算</td>
+            <td>20 据点、500 核心 NPC + 10,000 普通人口 100 天 315 万份口粮零误差</td>
+          </tr>
+          <tr>
+            <td><code>examples/dialogue.py</code></td>
+            <td>个人记忆、证词更正误会、私聊权限与预警去重</td>
+            <td>30 句样本覆盖 13 种意图，确认过期误会淘汰与通道中断不误触发</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ROADMAP & DUAL TRACK -->
+  <section id="roadmap">
+    <div class="container">
+      <div class="sec-kicker">07 · PRODUCTION &amp; ROADMAP</div>
+      <h2 class="sec-title">UE5 双轨并行研发与分阶段里程碑</h2>
+      <p class="sec-lead">
+        当前项目处于 <strong>医院搜打撤 UE5 MVP</strong> 实机落地阶段。我们采用“玩法代码轨”与“二次元偏写实美术/地编轨”双轨并行，保证核心枪感、库存守恒与 AI 协作不被美术阻塞，同时通过单体建筑与功能区块独立精修，稳步提升地图复杂度与视觉品质。
+      </p>
+
+      <!-- Custom Vector SVG: Dual Track UE5 Pipeline -->
+      <div class="diagram-box">
+        <div class="diagram-caption">
+          <strong>架构图 C · UE5 双轨并行管线（逻辑与视觉解耦）</strong>
+          <span>Data Layers + Level Instance 模块化组装 · 单体建筑先独立验收再入大地图</span>
+        </div>
+        <svg viewBox="0 0 1120 250" xmlns="http://www.w3.org/2000/svg">
+          <!-- Track A -->
+          <rect x="20" y="22" width="760" height="88" rx="8" fill="#111d29" stroke="rgba(56,217,232,0.5)"/>
+          <text x="38" y="48" fill="#38d9e8" font-family="monospace" font-size="12" font-weight="700">TRACK A · 玩法与核心代码轨（DL_Gameplay + DL_Blockout）</text>
+          <text x="38" y="72" fill="#e6f0f8" font-size="13">第一人称压枪/换弹手感 → 12 格共享库存与容器守恒 → 3 类感染者感知巡逻 → 4 人 AI 同伴协同与救援 → 整队撤离/战报/打包</text>
+          <text x="38" y="94" fill="#89a2b8" font-size="11.5">独立持续推进，不等待美术资产完成；交互容器与门使用逻辑蓝图 + 可替换 StaticMesh 插槽</text>
+
+          <!-- Track B -->
+          <rect x="20" y="134" width="760" height="92" rx="8" fill="#191815" stroke="rgba(245,185,66,0.5)"/>
+          <text x="38" y="160" fill="#f5b942" font-family="monospace" font-size="12" font-weight="700">TRACK B · 美术风格与模块化地编轨（DL_Art_Env + DL_Lighting + Level Instances）</text>
+          <text x="38" y="184" fill="#f5ecd8" font-size="13">资产池筛选与中转迁移 → 二次元偏写实材质/光影定调 → 首栋核心建筑/区块标杆验收 → 逐栋拼装复杂多层院区</text>
+          <text x="38" y="206" fill="#b4a37d" font-size="11.5">充分复用并改造/拆组资产，拒绝平地与空壳厂房；按「单体建筑 → 功能区块 → 大地图互联」自底向上交付</text>
+
+          <!-- Merge Box -->
+          <path d="M 780 66 L 838 118" stroke="#38d9e8" stroke-width="2" marker-end="url(#arr-c)"/>
+          <path d="M 780 180 L 838 134" stroke="#f5b942" stroke-width="2" marker-end="url(#arr-a)"/>
+
+          <rect x="844" y="54" width="256" height="142" rx="10" fill="#13222d" stroke="rgba(69,212,148,0.55)" stroke-width="1.5"/>
+          <text x="972" y="84" text-anchor="middle" fill="#45d494" font-family="monospace" font-size="12" font-weight="700">INTEGRATION · 合流交付</text>
+          <text x="972" y="112" text-anchor="middle" fill="#eef6fc" font-size="13.5" font-weight="600">视觉壳热替换进主图</text>
+          <text x="972" y="136" text-anchor="middle" fill="#9fb6c8" font-size="11.5">重烘 NavMesh 与碰撞核验</text>
+          <text x="972" y="156" text-anchor="middle" fill="#9fb6c8" font-size="11.5">玩法/库存/AI 代码零破坏</text>
+          <text x="972" y="178" text-anchor="middle" fill="#38d9e8" font-size="11.5">→ 26 项实机清单验收</text>
+        </svg>
+      </div>
+
+      <div class="roadmap-grid">
+        <div class="mile now">
+          <span class="mile-tag">NOW · P0 试玩</span>
+          <h4>医院搜打撤 MVP</h4>
+          <p>独立可玩 UE5 关卡：第一人称枪战、立体医院院区、3 类感染者、4 人自主同伴、共享库存搜刮、8 秒整队撤离与战报。</p>
+        </div>
+        <div class="mile">
+          <span class="mile-tag">MILESTONE 1</span>
+          <h4>单据点生活原型</h4>
+          <p>一栋两层别墅 + 住宅区 + 医院。同一清晨存档验证独立外出、亲自带队、阵亡交权、工资津贴与存读档。</p>
+        </div>
+        <div class="mile">
+          <span class="mile-tag">MILESTONE 2</span>
+          <h4>幸存者社区</h4>
+          <p>扩展至 10–20 人，接入普通人口与士兵、据点建造、农业制造科研、岗位排班、交易所、恋爱与尸潮防御。</p>
+        </div>
+        <div class="mile">
+          <span class="mile-tag">MILESTONE 3</span>
+          <h4>多势力活世界</h4>
+          <p>多据点、多队同图争夺、资源点插旗与车队运输、外交战争、核心 NPC 独立建城与跨区后台演算交接。</p>
+        </div>
+        <div class="mile">
+          <span class="mile-tag">MILESTONE 4</span>
+          <h4>内容扩展与 MOD</h4>
+          <p>更多地图、武器与敌人、自由镜头/拍照/换装、大规模同屏优化、长期玩法及 MOD 扩展支持。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Afterfall（暂定）</strong> · 独立单机末世生存沙盒项目概览 · 基于设计稿 v0.119</div>
+      <div>设计仓库：<a href="https://github.com/IdlePoetry-zero/afterfall-design" target="_blank" rel="noopener">github.com/IdlePoetry-zero/afterfall-design</a></div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lb-img" src="" alt="" />
+      <div class="lightbox-bar">
+        <span id="lb-title"></span>
+        <button class="btn-ghost" id="lb-close" type="button">关闭 (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Scroll progress & active nav highlight
+    const progressEl = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      progressEl.style.width = pct.toFixed(1) + '%';
+    });
+
+    // Fullscreen toggle
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Interactive HUD Studio
+    const SCENES = {
+      search: {
+        img: 'assets/02_fps_search.jpg',
+        layer: 'hud-search',
+        hasWheel: false,
+        caption: '<strong>当前展示：01 医院药房协同搜刮</strong> — 中央视野留空；青色标识队友与生效状态，暖黄追踪队伍药品，薇拉自主开柜搜药、伊芙守门警戒。'
+      },
+      combat: {
+        img: 'assets/03_fps_combat.jpg',
+        layer: 'hud-combat',
+        hasWheel: true,
+        caption: '<strong>当前展示：02 二层连廊交火与指挥轮盘</strong> — 中键呼出六格固定指令轮盘与四档开火纪律；珊瑚红提示薇拉倒地待救，伊芙失联时仅显示最后可靠位置与时间，绝不泄密。'
+      },
+      extract: {
+        img: 'assets/04_fps_atrium.jpg',
+        layer: 'hud-extract',
+        hasWheel: false,
+        caption: '<strong>当前展示：03 门诊中庭推进与整队撤离读秒</strong> — 全部存活成员进入合法对侧出口后启动 8 秒倒计时；受击不打断，离区或倒地重置；撤离存活与任务达标分别结算。'
+      },
+      ads: {
+        img: 'assets/05_fps_ads.jpg',
+        layer: 'hud-ads',
+        hasWheel: false,
+        caption: '<strong>当前展示：04 第一人称右键开镜（ADS）</strong> — 严格执行 docs/57-hud.md 规范：开镜瞬间保留方位刻度、自动淡出常规任务与冗余地标，视野完全让给瞄具与目标。'
+      },
+      armory: {
+        img: 'assets/06_armory_loadout.jpg',
+        layer: 'hud-armory',
+        hasWheel: false,
+        caption: '<strong>当前展示：05 据点整备与 12 格背包</strong> — 严格区分个人私产、势力公仓、借用与保险装备；按格计容不拼图，同型号相邻品质基础伤害提升 ≥20%。'
+      }
+    };
+
+    let currentScene = 'search';
+    let hudVisible = true;
+    let wheelForceVisible = true;
+
+    const vpImg = document.getElementById('vp-img');
+    const captionEl = document.getElementById('hud-caption');
+    const btnHud = document.getElementById('btn-toggle-hud');
+    const btnWheel = document.getElementById('btn-toggle-wheel');
+    const wheelEl = document.getElementById('tactical-wheel');
+
+    function renderScene() {
+      const s = SCENES[currentScene];
+      vpImg.src = s.img;
+      captionEl.innerHTML = s.caption;
+      Object.values(SCENES).forEach(item => {
+        const el = document.getElementById(item.layer);
+        if (!el) return;
+        const active = (item.layer === s.layer) && hudVisible;
+        el.classList.toggle('hidden', !active);
+      });
+      wheelEl.style.display = (s.hasWheel && wheelForceVisible) ? 'grid' : 'none';
+      btnWheel.style.opacity = s.hasWheel ? '1' : '0.45';
+      btnWheel.textContent = s.hasWheel ? (wheelForceVisible ? '指挥轮盘: ON' : '指挥轮盘: OFF') : '指挥轮盘: 仅情景02';
+    }
+
+    document.querySelectorAll('.scene-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scene-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScene = btn.dataset.scene;
+        renderScene();
+      });
+    });
+
+    btnHud.addEventListener('click', () => {
+      hudVisible = !hudVisible;
+      btnHud.classList.toggle('on', hudVisible);
+      btnHud.textContent = hudVisible ? 'HUD: ON' : 'HUD: OFF（纯画面）';
+      renderScene();
+    });
+
+    btnWheel.addEventListener('click', () => {
+      if (!SCENES[currentScene].hasWheel) return;
+      wheelForceVisible = !wheelForceVisible;
+      btnWheel.classList.toggle('on', wheelForceVisible);
+      renderScene();
+    });
+
+    renderScene();
+
+    // Lightbox
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbTitle = document.getElementById('lb-title');
+    document.querySelectorAll('.gallery-item').forEach(card => {
+      card.addEventListener('click', () => {
+        lbImg.src = card.dataset.full;
+        lbTitle.textContent = card.dataset.title;
+        lb.classList.add('open');
+      });
+    });
+    function closeLb() { lb.classList.remove('open'); }
+    document.getElementById('lb-close').addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+  </script>
+</body>
+</html>
