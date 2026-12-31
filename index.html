@@ -78,9 +78,46 @@
     .btn-ghost {
       background: rgba(255,255,255,0.03); border: 1px solid var(--line-strong); color: var(--text-0);
       padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
-      font-family: var(--sans); transition: all 0.18s;
+      font-family: var(--sans); transition: all 0.18s; text-decoration: none;
     }
     .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+    .nav-subpage {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+      text-decoration: none; color: var(--cyan);
+      background: rgba(56, 217, 232, 0.10);
+      border: 1px solid rgba(56, 217, 232, 0.45);
+      transition: all 0.18s; white-space: nowrap;
+    }
+    .nav-subpage:hover {
+      background: rgba(56, 217, 232, 0.20);
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+    .nav-subpage .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .subpage-banner {
+      margin-top: 28px;
+      padding: 24px 28px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(56, 217, 232, 0.40);
+      background: linear-gradient(135deg, rgba(56, 217, 232, 0.10) 0%, rgba(15, 21, 29, 0.92) 55%, rgba(245, 185, 66, 0.08) 100%);
+      display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap;
+    }
+    .subpage-banner-body { max-width: 740px; }
+    .subpage-banner-kicker {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--cyan);
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .subpage-banner h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: var(--text-0); }
+    .subpage-banner p { font-size: 13.5px; color: var(--text-1); line-height: 1.65; }
+    .subpage-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .subpage-tag {
+      font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 4px;
+      border: 1px solid var(--line-strong); background: rgba(9, 13, 18, 0.55); color: var(--text-1);
+    }
 
     /* Layout helpers */
     .container { max-width: 1220px; margin: 0 auto; padding: 0 28px; }
@@ -615,6 +652,7 @@
       <li><a href="#roadmap">研发路线</a></li>
     </ul>
     <div class="nav-actions">
+      <a class="nav-subpage" href="combat-ai.html"><span class="dot"></span>战斗智能与方案 ↗</a>
       <button class="btn-ghost" id="btn-fullscreen" type="button">全屏演示</button>
     </div>
   </nav>
@@ -636,6 +674,7 @@
       </p>
       <div class="hero-cta">
         <a class="btn-primary" href="#hud-demo">查看伪实机与 HUD 演示</a>
+        <a class="btn-secondary" href="combat-ai.html">深入专题：战斗智能与方案（v4） →</a>
         <a class="btn-secondary" href="#architecture">查看系统架构与试算验证</a>
       </div>
       <div class="kpi-strip">
@@ -1460,6 +1499,24 @@
           </tr>
         </tbody>
       </table>
+
+      <div class="subpage-banner">
+        <div class="subpage-banner-body">
+          <div class="subpage-banner-kicker">DEEP-DIVE SUBPAGE · 独立专题子页</div>
+          <h3>战斗智能与方案（Combat AI Architecture v4）</h3>
+          <p>
+            完整展开医院搜打撤及大世界通用的全套战术 AI 架构：从「动态博弈效用理论 + 加权几何平均」取代僵硬条件树，到整队连带零逃兵、强尊重玩家手动锁、热加载 5 维威胁原语（FThreatDescriptor）× 10 原子反制动作、6 维能力分级（新兵→精锐），以及 4 款失控机械与蜘蛛型 Boss「霸主-X」设定。内置两个实时交互沙盒可直接调参试算。
+          </p>
+          <div class="subpage-tags">
+            <span class="subpage-tag">动态博弈效用模拟器</span>
+            <span class="subpage-tag">热加载威胁反制沙盒</span>
+            <span class="subpage-tag">1~16 人自动分队</span>
+            <span class="subpage-tag">失控机械 &amp; 霸主 Boss</span>
+            <span class="subpage-tag">5 份 UE5 C++ 工程契约</span>
+          </div>
+        </div>
+        <a class="btn-primary" href="combat-ai.html">进入战斗智能与方案专题 →</a>
+      </div>
     </div>
   </section>
 
@@ -1537,7 +1594,7 @@
   <footer>
     <div class="container footer-inner">
       <div><strong>Afterfall（暂定）</strong> · 独立单机末世生存沙盒项目概览 · 基于设计稿 v0.119</div>
-      <div>设计仓库：<a href="https://github.com/IdlePoetry-zero/afterfall-design" target="_blank" rel="noopener">github.com/IdlePoetry-zero/afterfall-design</a></div>
+      <div>专题子页：<a href="combat-ai.html">战斗智能与方案（v4）</a> &nbsp;·&nbsp; 设计仓库：<a href="https://github.com/IdlePoetry-zero/afterfall-design" target="_blank" rel="noopener">github.com/IdlePoetry-zero/afterfall-design</a></div>
     </div>
   </footer>
 
