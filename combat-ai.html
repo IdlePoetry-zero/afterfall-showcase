@@ -378,6 +378,7 @@
       <li><a href="#perception-rescue">感知与施救</a></li>
       <li><a href="#machines">怪物与失控机械</a></li>
       <li><a href="#contracts">工程契约</a></li>
+      <li><a href="#extensions">后期展望</a></li>
     </ul>
     <div class="nav-actions">
       <a class="btn-ghost" href="index.html">← 返回项目首页</a>
@@ -1061,11 +1062,95 @@
     </div>
   </section>
 
+  <!-- 08. FUTURE OUTLOOK: v4.x PLUG-IN EXTENSIONS -->
+  <section id="extensions">
+    <div class="container">
+      <div class="sec-kicker">08 · FUTURE OUTLOOK · v4.x PLUG-IN ROADMAP</div>
+      <h2 class="sec-title">后期展望：对标 3A 标杆的 5 大可插拔进阶模块</h2>
+      <p class="sec-lead">
+        在医院 MVP 跑通并打磨顺手 <strong>v4 核心骨架</strong> 之后，我们面向长期演进预留了 5 个<strong>零侵入、特性开关控制（<code>bEnableExtXX</code>）</strong>的进阶拓展模块——全部坚持<strong>纯规则离线运行、零黑盒 RL/LLM、热加载与 6 维能力分级门控</strong>，对标《F.E.A.R.》《全境封锁 2》《最后生还者 2》《光环》与《塔科夫 SAIN》的顶尖实战体验，按投入产出比分批选装。
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card accent-cyan">
+          <div class="card-index">EXT-01 · P1 立竿见影</div>
+          <h3>战术语音播报与意图显性化</h3>
+          <p>对标《F.E.A.R.》与《最后生还者 2》：在 <code>UCombatAISubsystem</code> 挂载只读观察者，将绕后、残血强斩、手雷预警与弃救撤退通过<strong>事实硬校验台词 + 肢体预告</strong>直接喊出，且敌对喊话走 Room-Portal 允许玩家窃听反制。</p>
+          <ul>
+            <li>零改动核心算法，AI 智商观感直接翻倍</li>
+            <li>新兵慌乱报点，精锐静默伏击 + 精准战术术语</li>
+            <li>双层防刷屏冷却，高危预警支持优先级抢占</li>
+          </ul>
+        </div>
+
+        <div class="card accent-amber">
+          <div class="card-index amber">EXT-02 · P1 搜打撤灵魂</div>
+          <h3>高价值声音破绽与老六博弈</h3>
+          <p>对标《塔科夫 SAIN》与《暗区突围》：复用 6 通道声学感知，为<strong>换弹、打药、拔雷插销、翻箱舔包</strong>注入瞬时效用加成 <code>ΔU_Exploit</code>，打造真正懂抓 Timing 的真人压迫感。</p>
+          <ul>
+            <li>近距听见换弹/打药瞬间拉高前压与投雷效用</li>
+            <li>舔包警戒协议：强制留 1~2 人背身架死门洞</li>
+            <li>老兵/精锐专属假退骗拉，并对反复钓鱼免疫衰减</li>
+          </ul>
+        </div>
+
+        <div class="card accent-green">
+          <div class="card-index green">EXT-03 · P2 防送头与预瞄</div>
+          <h3>2.5D 分层影响力图与敌情扩散</h3>
+          <p>对标《全境封锁 2》与《杀戮地带 2/3》：仅在活跃战斗圈按楼层维护 <code>2.5m</code> 稀疏网格（2Hz 分帧，单帧 &lt;0.15ms），叠加阵亡热点、火力封锁场与敌情概率云。</p>
+          <ul>
+            <li><code>DeathHeatmap</code>：记住刚死人的门框，杜绝葫芦娃送头</li>
+            <li><code>OccupancyBelief</code>：目标消失后沿门洞扩散，提前预瞄出口</li>
+            <li>绝对防作弊铁律：视野扫过清零，绝不偷读玩家真值</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 22px;">
+        <div class="card accent-cyan">
+          <div class="card-index">EXT-04 · P3 精锐高阶连招</div>
+          <h3>HTN-lite 微型多步战术剧本</h3>
+          <p>对标《地平线》与《最后生还者 2》：不做臃肿的通用规划器，仅在 Utility 选定意图后，为老兵/精锐小队提供 4 套可热加载的 2~3 步时序连招 DataAsset（玩家手令或 Veto 立即打断回退）。</p>
+          <ul>
+            <li><strong>手雷逼掩体 + 预瞄出口</strong>：A 拉雷瞬间 B 已架死掩体侧翼逃生口</li>
+            <li><strong>封烟等待 + 烟中强拉</strong>：投烟等 1.5s 烟墙展开后再冲锋拖人施救</li>
+            <li><strong>医院 1 架 2 逐房 CQB</strong>：<code>Unclear → Clearing → Cleared → Stale</code> 房间图</li>
+            <li><strong>交替掩护撤退</strong>：Alpha/Beta 分组压制交替后撤，告别背身逃跑</li>
+          </ul>
+        </div>
+
+        <div class="card accent-amber">
+          <div class="card-index amber">EXT-05 · P2/P3 公平节奏与拟态</div>
+          <h3>战斗导演令牌与离线热力图先验</h3>
+          <p>对标《光环》与《全境封锁 2》：解决硬核射击“高智商压迫感 vs 外挂挫败感”的终极矛盾，并用静态离线试玩热力图替代黑盒 RL。</p>
+          <ul>
+            <li><strong>并发配额令牌池</strong>：限制同帧致命射击位（≤2）、投雷间隔（≥6s）与近战扑击位</li>
+            <li><strong>首枪示警锁定曲线</strong>：推门初见前 0.45~0.75s 擦肩示警，不缩掩体再收敛致命</li>
+            <li><strong>离线测试热力图先验</strong>：将真人常用卡点/伏击线烘焙为轻量权重表喂给 EQS</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; border-color: rgba(56,217,232,0.35); background: linear-gradient(135deg, rgba(56,217,232,0.08), rgba(15,21,29,0.94));">
+        <div style="max-width:740px;">
+          <div class="card-index" style="margin-bottom:5px;">ADOPTION GATE · 分批选装策略与完整设计稿</div>
+          <h4 style="margin-bottom:6px;">先跑顺 v4 核心骨架，再按「P1 语音+破绽 → P2 影响力图+导演 → P3 微剧本」分批开启</h4>
+          <p style="margin-bottom:0;">完整可插拔拓展指南（含全局选装矩阵、5 份最小 C++ 契约、能力分级门控与防作弊清单）已同步归档至本展示仓库，供后续迭代直接查阅与评审。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn-primary" href="https://github.com/IdlePoetry-zero/afterfall-showcase/blob/main/combat-ai-v45-extensions.md" target="_blank" rel="noopener">阅读完整指南（GitHub Markdown） ↗</a>
+          <a class="btn-secondary" href="combat-ai-v45-extensions.md" target="_blank" rel="noopener">查看原始文档 (.md)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="container footer-inner">
-      <div><strong>Afterfall（暂定）</strong> · 战斗智能与协同系统方案专题页（v4 编码就绪版）</div>
+      <div><strong>Afterfall（暂定）</strong> · 战斗智能与协同系统方案专题页（v4 编码就绪版 + v4.x 后期展望）</div>
       <div>
         <a href="index.html">← 返回项目概览首页</a> &nbsp;·&nbsp;
+        <a href="combat-ai-v45-extensions.md" target="_blank" rel="noopener">v4.x 拓展指南 (.md)</a> &nbsp;·&nbsp;
         <a href="https://github.com/IdlePoetry-zero/afterfall-design" target="_blank" rel="noopener">设计仓库 afterfall-design</a>
       </div>
     </div>
